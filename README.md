@@ -1,8 +1,10 @@
 # MES AI Platform
 
-An enterprise-oriented AI Manufacturing Platform that combines MES production data, shopfloor analytics, and a future AI Copilot. The current release provides a complete Dashboard read model, realistic demo data, REST APIs, and a responsive React dashboard.
+MES AI Platform is an enterprise-oriented manufacturing platform that combines MES production data, shopfloor analytics, and a future AI Copilot. The current MVP delivers a complete Dashboard read model, realistic demonstration data, REST APIs, and a responsive React dashboard for monitoring line performance.
 
-![MES Dashboard overview](docs/images/dashboard-overview.png)
+## Dashboard Preview
+
+![MES AI Platform Dashboard](docs/images/dashboard-overview.png)
 
 ## Tech Stack
 
@@ -11,7 +13,7 @@ An enterprise-oriented AI Manufacturing Platform that combines MES production da
 - ASP.NET Core 10 and C#
 - Entity Framework Core 10
 - PostgreSQL with Npgsql
-- Clean Architecture projects: Domain, Application, Infrastructure, API, Shared
+- Clean Architecture
 - Swagger / OpenAPI
 
 ### Frontend
@@ -26,18 +28,59 @@ An enterprise-oriented AI Manufacturing Platform that combines MES production da
 
 - Factory → Plant → Production Line → Work Center → Machine hierarchy
 - Production orders, production runs, shifts, and shift calendars
-- OEE, line status, KPI, hourly production, and downtime data models
-- Idempotent demo data for line `07060189 CMA Welding Line`
+- OEE, line status, KPI, hourly production, and downtime models
+- Idempotent demo data for `07060189 CMA Welding Line`
 - Aggregated Dashboard read API and filter API
-- Functional line and shift filters
+- Functional production-line and shift filters
 - Automatic Dashboard refresh every 30 seconds
 - Loading, error, empty, and stale-data states
 - Responsive industrial Dashboard layout
-- OEE gauges, hourly production bar chart, and downtime timeline
+- OEE gauges, hourly production chart, and downtime timeline
+- Frontend-friendly date, time, percentage, quantity, and duration formatting
+
+## Architecture Overview
+
+The solution follows Clean Architecture. Dependencies point inward so that the manufacturing domain remains independent from database and web concerns.
+
+```text
+MES.Api
+  │  HTTP endpoints, Swagger, dependency injection
+  ▼
+MES.Application
+  │  DTOs, service contracts, application services
+  ▼
+MES.Domain
+     Entities, value concepts, enums, domain rules
+
+MES.Infrastructure
+     EF Core, PostgreSQL, repositories, seed data,
+     Dashboard read-model implementation
+
+frontend/mes-dashboard
+     React Dashboard consuming MES.Api through /api
+```
+
+Key project directories:
+
+```text
+MES.Api/                 HTTP API and Dashboard controllers
+MES.Application/         DTOs, interfaces, and application services
+MES.Domain/              Manufacturing and AI domain entities
+MES.Infrastructure/      EF Core, repositories, seed data, and read services
+MES.Shared/              Shared contracts
+frontend/mes-dashboard/  React Dashboard frontend
+docs/                    Design notes, roadmap, and screenshots
+```
 
 ## Run the Backend
 
-Requirements: .NET 10 SDK and PostgreSQL on `localhost:5432`.
+Requirements:
+
+- .NET 10 SDK
+- PostgreSQL running on `localhost:5432`
+- A valid database connection string in the API configuration
+
+From the repository root:
 
 ```bash
 dotnet restore MES-AI-Platform.sln
@@ -45,7 +88,7 @@ dotnet build MES-AI-Platform.sln
 dotnet run --project MES.Api/MES.Api.csproj
 ```
 
-The API runs at [http://localhost:5205](http://localhost:5205). Swagger is available at [http://localhost:5205/swagger](http://localhost:5205/swagger).
+The API runs at [http://localhost:5205](http://localhost:5205), with Swagger at [http://localhost:5205/swagger](http://localhost:5205/swagger).
 
 Dashboard endpoints:
 
@@ -67,7 +110,7 @@ npm run dev
 
 Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Vite proxies `/api` requests to `http://localhost:5205`.
 
-Production build:
+Create a production build with:
 
 ```bash
 cd frontend/mes-dashboard
@@ -75,16 +118,14 @@ npm run lint
 npm run build
 ```
 
-## Project Structure
+## Current Roadmap
 
-```text
-MES.Api/                 HTTP API and Dashboard controller
-MES.Application/         DTOs, interfaces, and application services
-MES.Domain/              Manufacturing domain entities
-MES.Infrastructure/      EF Core, repositories, seed data, and read services
-MES.Shared/              Shared contracts
-frontend/mes-dashboard/  React Dashboard frontend
-docs/                    Roadmap, principles, and screenshots
-```
+- **Completed:** MES core model and PostgreSQL migrations
+- **Completed:** Dashboard read model, demo seed data, and REST APIs
+- **Completed:** Dashboard Frontend MVP, filtering, auto-refresh, and responsive polish
+- **Next:** Sprint 2B manufacturing entities and expanded operational workflows
+- **Planned:** Authentication and role-based access control
+- **Planned:** AI Copilot, prompt templates, knowledge documents, and embeddings
+- **Planned:** Real-time machine integration, alarms, maintenance, and advanced analytics
 
-Sprint 2B, authentication, and AI Copilot features are intentionally outside the current scope.
+Authentication, Sprint 2B entities, and AI Copilot are intentionally outside the current MVP scope.

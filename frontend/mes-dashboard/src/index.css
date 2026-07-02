@@ -34,6 +34,12 @@ button, select, input { font: inherit; }
 @keyframes live-ring { 0%,100% { transform:scale(1); opacity:.85 } 50% { transform:scale(1.65); opacity:0 } }
 .live-dot::after { position:absolute; inset:0; border-radius:999px; background:#34d399; content:""; animation:live-ring 1.8s ease-out infinite; }
 
+.hourly-production-chart { height: 270px !important; }
+
+@media (min-width: 1280px) {
+  .hourly-production-chart { height: 170px !important; }
+}
+
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: #eef2f6; }
 ::-webkit-scrollbar-thumb { background: #bcc8d6; border-radius: 999px; }

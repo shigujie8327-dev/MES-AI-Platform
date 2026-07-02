@@ -18,7 +18,7 @@ export function HourlyProductionChart({ data }: { data: HourlyProduction[] }) {
   return (
     <section className="dashboard-card h-full rounded-xl p-4">
       <header className="flex items-center justify-between"><div className="flex items-center gap-2"><ChartColumnBig size={17} className="text-blue-700" /><h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-800">Hourly Production</h2></div><span className="text-[10px] font-semibold text-slate-400">PCS / HOUR</span></header>
-      <ReactECharts option={option} style={{ height: 270 }} opts={{ renderer: 'svg' }} />
+      <ReactECharts className="hourly-production-chart" option={option} opts={{ renderer: 'svg' }} />
     </section>
   )
 }
