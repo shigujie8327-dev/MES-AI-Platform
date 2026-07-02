@@ -6,10 +6,10 @@ export function DowntimeGantt({ data }: { data: DowntimeEvent[] }) {
   const totalMinutes = 12 * 60
   const minuteOfDay = (iso: string) => { const date = new Date(iso); return date.getUTCHours() * 60 + date.getUTCMinutes() }
   return (
-    <section className="dashboard-card rounded-lg p-4">
+    <section className="dashboard-card h-full rounded-xl p-4">
       <header className="flex items-center justify-between"><div className="flex items-center gap-2"><TimerOff size={17} className="text-blue-700" /><h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-800">Downtime Timeline</h2></div><div className="flex gap-3 text-[10px] font-semibold text-slate-500"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-amber-400" />Planned</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-rose-500" />Unplanned</span></div></header>
       <div className="mt-5 flex justify-between border-b border-slate-200 pb-2 text-[9px] font-semibold text-slate-400">{['07:00','09:00','11:00','13:00','15:00','17:00','19:00'].map((time) => <span key={time}>{time}</span>)}</div>
-      <div className="relative mt-4 min-h-36 overflow-hidden rounded-md border border-slate-100 bg-slate-50 p-3">
+      <div className="relative mt-4 min-h-36 overflow-hidden rounded-lg border border-slate-200 bg-gradient-to-b from-slate-50 to-white p-3">
         <div className="absolute inset-0 grid grid-cols-6 divide-x divide-slate-200/70">{Array.from({ length: 6 }).map((_, i) => <div key={i} />)}</div>
         {data.map((item, index) => {
           const left = Math.max(0, ((minuteOfDay(item.startTime) - dayStart) / totalMinutes) * 100)

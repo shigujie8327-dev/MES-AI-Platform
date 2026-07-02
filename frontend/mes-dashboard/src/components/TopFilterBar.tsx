@@ -15,12 +15,12 @@ export function TopFilterBar({
   filters, lineId, shiftCalendarId, loading, onLineChange, onShiftChange, onApply,
 }: Props) {
   const shift = filters?.shifts.find((item) => item.shiftCalendarId === shiftCalendarId)
-  const fieldClass = 'h-9 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100'
+  const fieldClass = 'h-10 rounded-lg border border-slate-200 bg-slate-50/80 px-3 text-sm font-semibold text-slate-700 outline-none transition hover:border-blue-300 hover:bg-white focus:border-blue-500 focus:bg-white focus:ring-3 focus:ring-blue-100'
 
   return (
-    <section className="dashboard-card flex flex-wrap items-end gap-3 rounded-lg p-3">
+    <section className="dashboard-card flex flex-wrap items-end gap-3 rounded-xl border-t-2 border-t-blue-500 p-3.5">
       <div className="mr-1 flex items-center gap-2 self-center border-r border-slate-200 pr-4">
-        <div className="rounded-md bg-blue-50 p-2 text-blue-700"><Factory size={18} /></div>
+        <div className="rounded-lg bg-gradient-to-br from-blue-600 to-blue-800 p-2.5 text-white shadow-sm"><Factory size={18} /></div>
         <div>
           <div className="text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">Shopfloor</div>
           <div className="text-sm font-bold text-slate-800">Live overview</div>
@@ -58,7 +58,7 @@ export function TopFilterBar({
           {filters?.shifts.map((item) => <option key={item.shiftCalendarId} value={item.shiftCalendarId}>{item.name} · {item.workDate}</option>)}
         </select>
       </label>
-      <button onClick={onApply} disabled={loading} className="flex h-9 items-center gap-2 rounded-md bg-blue-700 px-4 text-sm font-bold text-white shadow-sm transition hover:bg-blue-800 disabled:opacity-60">
+      <button onClick={onApply} disabled={loading} className="flex h-10 items-center gap-2 rounded-lg bg-gradient-to-r from-blue-700 to-blue-600 px-5 text-sm font-bold text-white shadow-[0_4px_12px_rgba(29,78,216,.24)] transition hover:-translate-y-0.5 hover:shadow-[0_6px_16px_rgba(29,78,216,.3)] disabled:translate-y-0 disabled:opacity-60">
         <RefreshCw size={15} className={loading ? 'animate-spin' : ''} /> Apply
       </button>
     </section>

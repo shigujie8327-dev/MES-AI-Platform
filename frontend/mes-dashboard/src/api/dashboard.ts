@@ -11,9 +11,14 @@ export async function getDashboardFilters(): Promise<DashboardFilters> {
 export async function getLineOverview(
   lineId?: string,
   shiftCalendarId?: string,
-): Promise<LineOverview> {
-  const response = await api.get<LineOverview>('/dashboard/line-overview', {
-    params: lineId && shiftCalendarId ? { lineId, shiftCalendarId } : undefined,
-  })
-  return response.data
+): Promise<LineOverview | null> {
+  try {
+    const response = await api.get<LineOverview>('/dashboard/line-overview', {
+      params: lineId && shiftCalendarId ? { lineId, shiftCalendarId } : undefined,
+    })
+    return response.data
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 404) return null
+    throw error
+  }
 }

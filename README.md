@@ -1,50 +1,90 @@
-# MES-AI-Copilot
+# MES AI Platform
 
-A layered .NET solution for building an AI-assisted MES platform.
+An enterprise-oriented AI Manufacturing Platform that combines MES production data, shopfloor analytics, and a future AI Copilot. The current release provides a complete Dashboard read model, realistic demo data, REST APIs, and a responsive React dashboard.
 
-This repository is being developed as a flagship portfolio project, not as a toy exercise.
+![MES Dashboard overview](docs/images/dashboard-overview.png)
 
-## Project Principles
+## Tech Stack
 
-- Every sprint will have its own Git commit.
-- Every sprint must remain runnable.
-- Every sprint must update the README and documentation.
-- The Git history should show the complete development journey.
+### Backend
 
-## Current Status
+- ASP.NET Core 10 and C#
+- Entity Framework Core 10
+- PostgreSQL with Npgsql
+- Clean Architecture projects: Domain, Application, Infrastructure, API, Shared
+- Swagger / OpenAPI
 
-Completed:
-- Sprint 0: environment and SDK setup
-- Sprint 1: base architecture with API, Application, Domain, Infrastructure, and Shared projects
+### Frontend
 
-## Planned Sprint Roadmap
+- React 19, Vite, and TypeScript
+- Tailwind CSS
+- ECharts through `echarts-for-react`
+- Axios
+- Lucide icons
 
-- Sprint 0 — Environment
-- Sprint 1 — Base Architecture
-- Sprint 2 — Device
-- Sprint 3 — WorkOrder
-- Sprint 4 — Production
-- Sprint 5 — Quality
-- Sprint 6 — Dashboard
-- Sprint 7 — AI Copilot
-- Sprint 8 — Knowledge Base (RAG)
-- Sprint 9 — Manufacturing Analytics
-- Sprint 10 — Docker & Deployment
+## Current Features
 
-## Development Notes
+- Factory → Plant → Production Line → Work Center → Machine hierarchy
+- Production orders, production runs, shifts, and shift calendars
+- OEE, line status, KPI, hourly production, and downtime data models
+- Idempotent demo data for line `07060189 CMA Welding Line`
+- Aggregated Dashboard read API and filter API
+- Functional line and shift filters
+- Automatic Dashboard refresh every 30 seconds
+- Loading, error, empty, and stale-data states
+- Responsive industrial Dashboard layout
+- OEE gauges, hourly production bar chart, and downtime timeline
 
-The solution currently includes:
-- MES.Api
-- MES.Application
-- MES.Domain
-- MES.Infrastructure
-- MES.Shared
+## Run the Backend
 
-## Run
+Requirements: .NET 10 SDK and PostgreSQL on `localhost:5432`.
 
 ```bash
+dotnet restore MES-AI-Platform.sln
 dotnet build MES-AI-Platform.sln
-dotnet run --project MES.Api/MES.Api.csproj --urls http://localhost:5000
+dotnet run --project MES.Api/MES.Api.csproj
 ```
 
-See [docs/roadmap.md](docs/roadmap.md) for the full plan and [docs/development-principles.md](docs/development-principles.md) for the project rules.
+The API runs at [http://localhost:5205](http://localhost:5205). Swagger is available at [http://localhost:5205/swagger](http://localhost:5205/swagger).
+
+Dashboard endpoints:
+
+```text
+GET /api/dashboard/filters
+GET /api/dashboard/line-overview
+GET /api/dashboard/line-overview?lineId={lineId}&shiftCalendarId={shiftCalendarId}
+```
+
+## Run the Frontend
+
+Requirements: Node.js 22+ and npm.
+
+```bash
+cd frontend/mes-dashboard
+npm install
+npm run dev
+```
+
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Vite proxies `/api` requests to `http://localhost:5205`.
+
+Production build:
+
+```bash
+cd frontend/mes-dashboard
+npm run lint
+npm run build
+```
+
+## Project Structure
+
+```text
+MES.Api/                 HTTP API and Dashboard controller
+MES.Application/         DTOs, interfaces, and application services
+MES.Domain/              Manufacturing domain entities
+MES.Infrastructure/      EF Core, repositories, seed data, and read services
+MES.Shared/              Shared contracts
+frontend/mes-dashboard/  React Dashboard frontend
+docs/                    Roadmap, principles, and screenshots
+```
+
+Sprint 2B, authentication, and AI Copilot features are intentionally outside the current scope.
