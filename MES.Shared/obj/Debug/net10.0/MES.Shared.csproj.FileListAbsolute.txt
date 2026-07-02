@@ -1,0 +1,11 @@
+C:\Users\shiguji\MES-AI-Copilot\MES.Shared\bin\Debug\net10.0\MES.Shared.deps.json
+C:\Users\shiguji\MES-AI-Copilot\MES.Shared\bin\Debug\net10.0\MES.Shared.dll
+C:\Users\shiguji\MES-AI-Copilot\MES.Shared\bin\Debug\net10.0\MES.Shared.pdb
+C:\Users\shiguji\MES-AI-Copilot\MES.Shared\obj\Debug\net10.0\MES.Shared.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\shiguji\MES-AI-Copilot\MES.Shared\obj\Debug\net10.0\MES.Shared.AssemblyInfoInputs.cache
+C:\Users\shiguji\MES-AI-Copilot\MES.Shared\obj\Debug\net10.0\MES.Shared.AssemblyInfo.cs
+C:\Users\shiguji\MES-AI-Copilot\MES.Shared\obj\Debug\net10.0\MES.Shared.csproj.CoreCompileInputs.cache
+C:\Users\shiguji\MES-AI-Copilot\MES.Shared\obj\Debug\net10.0\MES.Shared.dll
+C:\Users\shiguji\MES-AI-Copilot\MES.Shared\obj\Debug\net10.0\refint\MES.Shared.dll
+C:\Users\shiguji\MES-AI-Copilot\MES.Shared\obj\Debug\net10.0\MES.Shared.pdb
+C:\Users\shiguji\MES-AI-Copilot\MES.Shared\obj\Debug\net10.0\ref\MES.Shared.dll
