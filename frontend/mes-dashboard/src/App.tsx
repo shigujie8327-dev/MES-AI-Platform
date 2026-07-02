@@ -58,7 +58,7 @@ function App() {
   }, [filters, refreshDashboard])
 
   return (
-    <div className="subtle-grid min-h-screen pb-8">
+    <div className="subtle-grid min-h-screen pb-8 lg:pb-24">
       <header className="industrial-header text-white shadow-[0_8px_30px_rgba(8,47,104,.22)]">
         <div className="relative mx-auto flex max-w-[1600px] items-center justify-between px-4 py-3.5 lg:px-6">
           <div className="flex items-center gap-3">
