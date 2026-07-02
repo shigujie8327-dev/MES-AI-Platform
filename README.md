@@ -16,7 +16,6 @@ This repository is being developed as a flagship portfolio project, not as a toy
 Completed:
 - Sprint 0: environment and SDK setup
 - Sprint 1: base architecture with API, Application, Domain, Infrastructure, and Shared projects
-- Initial API endpoint for work items
 
 ## Planned Sprint Roadmap
 
@@ -44,7 +43,7 @@ The solution currently includes:
 ## Run
 
 ```bash
-dotnet build MES-AI-Copilot.sln
+dotnet build MES-AI-Platform.sln
 dotnet run --project MES.Api/MES.Api.csproj --urls http://localhost:5000
 ```
 

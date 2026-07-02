@@ -1,16 +1,59 @@
+using MES.Api;
 using MES.Infrastructure;
+using MES.Infrastructure.Seeding;
+using MES.Application.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("Postgres") ?? "Host=localhost;Port=5432;Database=mesdb;Username=postgres;Password=postgres";
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
+builder.Services.AddMesRepositories();
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
 
 var app = builder.Build();
 
+app.UseSwagger();
+app.UseSwaggerUI();
+
 using var scope = app.Services.CreateScope();
 var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-await dbContext.Database.EnsureCreatedAsync();
+await dbContext.Database.MigrateAsync();
+var oeeCalculationService = scope.ServiceProvider.GetRequiredService<IOeeCalculationService>();
+await DemoDashboardDataSeeder.SeedAsync(dbContext, oeeCalculationService);
+
+app.MapGet("/", () => Results.Ok(new
+{
+    name = "MES-AI-Platform API",
+    health = "/api/health",
+    resources = new[]
+    {
+        "/api/dashboard/line-overview",
+        "/api/factories",
+        "/api/plants",
+        "/api/production-lines",
+        "/api/work-centers",
+        "/api/machines",
+        "/api/materials",
+        "/api/shifts",
+        "/api/shift-calendars",
+        "/api/production-orders",
+        "/api/production-runs",
+        "/api/oee-records",
+        "/api/hourly-productions",
+        "/api/downtime-reasons",
+        "/api/downtime-events",
+        "/api/line-status-snapshots",
+        "/api/kpi-summaries"
+    }
+}));
+app.MapMesApi();
+app.MapControllers();
 
 app.Run();

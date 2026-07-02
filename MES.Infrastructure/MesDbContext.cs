@@ -1,189 +1,267 @@
-using MES.Domain.Dashboard;
+using MES.Domain.Common;
 using MES.Domain.Downtime;
+using MES.Domain.MasterData;
 using MES.Domain.OEE;
+using MES.Domain.Organization;
 using MES.Domain.Production;
 using Microsoft.EntityFrameworkCore;
 
 namespace MES.Infrastructure;
 
-public class AppDbContext : DbContext
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
-    {
-    }
-
+    public DbSet<Factory> Factories => Set<Factory>();
+    public DbSet<Plant> Plants => Set<Plant>();
     public DbSet<ProductionLine> ProductionLines => Set<ProductionLine>();
+    public DbSet<WorkCenter> WorkCenters => Set<WorkCenter>();
+    public DbSet<Machine> Machines => Set<Machine>();
     public DbSet<Material> Materials => Set<Material>();
     public DbSet<Shift> Shifts => Set<Shift>();
+    public DbSet<ShiftCalendar> ShiftCalendars => Set<ShiftCalendar>();
     public DbSet<ProductionOrder> ProductionOrders => Set<ProductionOrder>();
-    public DbSet<OeeMetrics> OeeMetrics => Set<OeeMetrics>();
-    public DbSet<LineStatusSnapshot> LineStatusSnapshots => Set<LineStatusSnapshot>();
-    public DbSet<CycleTimeRecord> CycleTimeRecords => Set<CycleTimeRecord>();
+    public DbSet<ProductionRun> ProductionRuns => Set<ProductionRun>();
+    public DbSet<OeeRecord> OeeRecords => Set<OeeRecord>();
+    public DbSet<HourlyProduction> HourlyProductions => Set<HourlyProduction>();
+    public DbSet<DowntimeReason> DowntimeReasons => Set<DowntimeReason>();
     public DbSet<DowntimeEvent> DowntimeEvents => Set<DowntimeEvent>();
+    public DbSet<LineStatusSnapshot> LineStatusSnapshots => Set<LineStatusSnapshot>();
     public DbSet<KpiSummary> KpiSummaries => Set<KpiSummary>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<ProductionLine>().ToTable("ProductionLines");
-        modelBuilder.Entity<Material>().ToTable("Materials");
-        modelBuilder.Entity<ProductionOrder>().ToTable("ProductionOrders");
-        modelBuilder.Entity<Shift>().ToTable("Shifts");
-        modelBuilder.Entity<OeeMetrics>().ToTable("OeeMetrics");
-        modelBuilder.Entity<LineStatusSnapshot>().ToTable("LineStatusSnapshots");
-        modelBuilder.Entity<CycleTimeRecord>().ToTable("CycleTimeRecords");
-        modelBuilder.Entity<DowntimeEvent>().ToTable("DowntimeEvents");
-        modelBuilder.Entity<KpiSummary>().ToTable("KpiSummaries");
+        base.OnModelCreating(modelBuilder);
+
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes()
+                     .Where(type => typeof(AuditableEntity).IsAssignableFrom(type.ClrType)))
+        {
+            var entity = modelBuilder.Entity(entityType.ClrType);
+            entity.HasKey(nameof(BaseEntity.Id));
+            entity.Property(nameof(AuditableEntity.CreatedAt)).IsRequired();
+            entity.Property(nameof(AuditableEntity.UpdatedAt)).IsRequired();
+            entity.Property(nameof(AuditableEntity.CreatedBy)).HasMaxLength(100);
+            entity.Property(nameof(AuditableEntity.UpdatedBy)).HasMaxLength(100);
+        }
+
+        modelBuilder.Entity<Factory>(entity =>
+        {
+            entity.ToTable("Factories");
+            entity.Property(x => x.Code).IsRequired().HasMaxLength(50);
+            entity.Property(x => x.Name).IsRequired().HasMaxLength(200);
+            entity.Property(x => x.Location).HasMaxLength(500);
+            entity.HasIndex(x => x.Code).IsUnique();
+        });
+
+        modelBuilder.Entity<Plant>(entity =>
+        {
+            entity.ToTable("Plants");
+            entity.Property(x => x.Code).IsRequired().HasMaxLength(50);
+            entity.Property(x => x.Name).IsRequired().HasMaxLength(200);
+            entity.Property(x => x.Location).HasMaxLength(500);
+            entity.Property(x => x.TimeZone).IsRequired().HasMaxLength(100);
+            entity.HasIndex(x => new { x.FactoryId, x.Code }).IsUnique();
+            entity.HasOne(x => x.Factory).WithMany(x => x.Plants)
+                .HasForeignKey(x => x.FactoryId).OnDelete(DeleteBehavior.Restrict);
+        });
 
         modelBuilder.Entity<ProductionLine>(entity =>
         {
-            entity.HasKey(x => x.Id);
+            entity.ToTable("ProductionLines");
             entity.Property(x => x.Code).IsRequired().HasMaxLength(100);
             entity.Property(x => x.Name).IsRequired().HasMaxLength(200);
-            entity.Property(x => x.Area).HasMaxLength(200);
-            entity.Property(x => x.CurrentStatus).HasMaxLength(100);
-            entity.Property(x => x.CreatedAt).IsRequired();
-            entity.Property(x => x.UpdatedAt).IsRequired();
+            entity.Property(x => x.Description).HasMaxLength(500);
+            entity.Property(x => x.CurrentStatus).IsRequired().HasMaxLength(50);
+            entity.HasIndex(x => new { x.PlantId, x.Code }).IsUnique();
+            entity.HasOne(x => x.Plant).WithMany(x => x.ProductionLines)
+                .HasForeignKey(x => x.PlantId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<WorkCenter>(entity =>
+        {
+            entity.ToTable("WorkCenters");
+            entity.Property(x => x.Code).IsRequired().HasMaxLength(100);
+            entity.Property(x => x.Name).IsRequired().HasMaxLength(200);
+            entity.Property(x => x.Description).HasMaxLength(500);
+            entity.HasIndex(x => new { x.ProductionLineId, x.Code }).IsUnique();
+            entity.HasOne(x => x.ProductionLine).WithMany(x => x.WorkCenters)
+                .HasForeignKey(x => x.ProductionLineId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Machine>(entity =>
+        {
+            entity.ToTable("Machines");
+            entity.Property(x => x.Code).IsRequired().HasMaxLength(100);
+            entity.Property(x => x.Name).IsRequired().HasMaxLength(200);
+            entity.Property(x => x.Model).HasMaxLength(100);
+            entity.Property(x => x.SerialNumber).HasMaxLength(100);
+            entity.Property(x => x.Status).IsRequired().HasMaxLength(50);
+            entity.HasIndex(x => new { x.ProductionLineId, x.Code }).IsUnique();
+            entity.HasOne(x => x.ProductionLine).WithMany(x => x.Machines)
+                .HasForeignKey(x => x.ProductionLineId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(x => x.WorkCenter).WithMany(x => x.Machines)
+                .HasForeignKey(x => x.WorkCenterId).OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<Material>(entity =>
         {
-            entity.HasKey(x => x.Id);
-            entity.Property(x => x.MaterialNumber).IsRequired().HasMaxLength(100);
-            entity.Property(x => x.Description).IsRequired().HasMaxLength(500);
-            entity.Property(x => x.Unit).HasMaxLength(50);
-            entity.Property(x => x.Specification).HasMaxLength(500);
-            entity.Property(x => x.CreatedAt).IsRequired();
-            entity.Property(x => x.UpdatedAt).IsRequired();
+            entity.ToTable("Materials");
+            entity.Property(x => x.Code).IsRequired().HasMaxLength(100);
+            entity.Property(x => x.Name).IsRequired().HasMaxLength(200);
+            entity.Property(x => x.Description).HasMaxLength(500);
+            entity.Property(x => x.Uom).IsRequired().HasMaxLength(20);
+            entity.Property(x => x.MaterialType).IsRequired().HasMaxLength(20);
+            entity.HasIndex(x => x.Code).IsUnique();
         });
 
         modelBuilder.Entity<Shift>(entity =>
         {
-            entity.HasKey(x => x.Id);
-            entity.Property(x => x.ShiftName).IsRequired().HasMaxLength(100);
-            entity.Property(x => x.StartTime).IsRequired();
-            entity.Property(x => x.EndTime).IsRequired();
-            entity.Property(x => x.Date).IsRequired();
-            entity.Property(x => x.CreatedAt).IsRequired();
-            entity.Property(x => x.UpdatedAt).IsRequired();
+            entity.ToTable("Shifts");
+            entity.Property(x => x.Code).IsRequired().HasMaxLength(50);
+            entity.Property(x => x.Name).IsRequired().HasMaxLength(100);
+            entity.HasIndex(x => new { x.PlantId, x.Code }).IsUnique();
+            entity.HasOne(x => x.Plant).WithMany(x => x.Shifts)
+                .HasForeignKey(x => x.PlantId).OnDelete(DeleteBehavior.Restrict);
+        });
 
-            entity.HasOne(x => x.ProductionLine)
-                .WithMany(x => x.Shifts)
-                .HasForeignKey(x => x.ProductionLineId)
-                .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<ShiftCalendar>(entity =>
+        {
+            entity.ToTable("ShiftCalendars");
+            entity.HasIndex(x => new { x.PlantId, x.ShiftId, x.WorkDate }).IsUnique();
+            entity.HasOne(x => x.Plant).WithMany(x => x.ShiftCalendars)
+                .HasForeignKey(x => x.PlantId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(x => x.Shift).WithMany(x => x.Calendars)
+                .HasForeignKey(x => x.ShiftId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<ProductionOrder>(entity =>
         {
-            entity.HasKey(x => x.Id);
-            entity.Property(x => x.ProductionVersion).IsRequired().HasMaxLength(100);
-            entity.Property(x => x.Status).HasMaxLength(100);
-            entity.Property(x => x.CreatedAt).IsRequired();
-            entity.Property(x => x.UpdatedAt).IsRequired();
-
-            entity.HasOne(x => x.ProductionLine)
-                .WithMany(x => x.ProductionOrders)
-                .HasForeignKey(x => x.ProductionLineId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            entity.HasOne(x => x.Material)
-                .WithMany(x => x.ProductionOrders)
-                .HasForeignKey(x => x.MaterialId)
-                .OnDelete(DeleteBehavior.Restrict);
+            entity.ToTable("ProductionOrders");
+            entity.Property(x => x.OrderNo).IsRequired().HasMaxLength(100);
+            entity.Property(x => x.Quantity).HasPrecision(18, 3);
+            entity.Property(x => x.Uom).IsRequired().HasMaxLength(20);
+            entity.Property(x => x.Status).IsRequired().HasMaxLength(50);
+            entity.HasIndex(x => x.OrderNo).IsUnique();
+            entity.HasOne(x => x.Material).WithMany()
+                .HasForeignKey(x => x.MaterialId).OnDelete(DeleteBehavior.Restrict);
         });
 
-        modelBuilder.Entity<OeeMetrics>(entity =>
+        modelBuilder.Entity<ProductionRun>(entity =>
         {
-            entity.HasKey(x => x.Id);
-            entity.Property(x => x.RecordTime).IsRequired();
-            entity.Property(x => x.Availability).HasPrecision(5, 2);
-            entity.Property(x => x.Performance).HasPrecision(5, 2);
-            entity.Property(x => x.Quality).HasPrecision(5, 2);
-            entity.Property(x => x.Oee).HasPrecision(5, 2);
-            entity.Property(x => x.CreatedAt).IsRequired();
-            entity.Property(x => x.UpdatedAt).IsRequired();
-
-            entity.HasOne(x => x.ProductionLine)
-                .WithMany(x => x.OeeMetrics)
-                .HasForeignKey(x => x.ProductionLineId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            entity.HasOne(x => x.Shift)
-                .WithMany(x => x.OeeMetrics)
-                .HasForeignKey(x => x.ShiftId)
-                .OnDelete(DeleteBehavior.SetNull);
+            entity.ToTable("ProductionRuns");
+            entity.Property(x => x.ProductionVersion).IsRequired().HasMaxLength(50);
+            entity.Property(x => x.Status).IsRequired().HasMaxLength(50);
+            ConfigureQuantities(entity);
+            entity.HasOne(x => x.ProductionOrder).WithMany(x => x.ProductionRuns)
+                .HasForeignKey(x => x.ProductionOrderId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(x => x.ProductionLine).WithMany()
+                .HasForeignKey(x => x.ProductionLineId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(x => x.Machine).WithMany()
+                .HasForeignKey(x => x.MachineId).OnDelete(DeleteBehavior.SetNull);
+            entity.HasOne(x => x.ShiftCalendar).WithMany()
+                .HasForeignKey(x => x.ShiftCalendarId).OnDelete(DeleteBehavior.Restrict);
         });
 
-        modelBuilder.Entity<LineStatusSnapshot>(entity =>
+        modelBuilder.Entity<HourlyProduction>(entity =>
         {
-            entity.HasKey(x => x.Id);
-            entity.Property(x => x.SnapshotTime).IsRequired();
-            entity.Property(x => x.Status).IsRequired().HasMaxLength(100);
-            entity.Property(x => x.CreatedAt).IsRequired();
-            entity.Property(x => x.UpdatedAt).IsRequired();
-
-            entity.HasOne(x => x.ProductionLine)
-                .WithMany(x => x.LineStatusSnapshots)
-                .HasForeignKey(x => x.ProductionLineId)
-                .OnDelete(DeleteBehavior.Cascade);
+            entity.ToTable("HourlyProductions");
+            entity.HasIndex(x => new { x.ProductionRunId, x.PeriodStart }).IsUnique();
+            ConfigureQuantities(entity);
+            entity.HasOne(x => x.ProductionRun).WithMany()
+                .HasForeignKey(x => x.ProductionRunId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(x => x.ProductionLine).WithMany()
+                .HasForeignKey(x => x.ProductionLineId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(x => x.Machine).WithMany()
+                .HasForeignKey(x => x.MachineId).OnDelete(DeleteBehavior.SetNull);
         });
 
-        modelBuilder.Entity<CycleTimeRecord>(entity =>
+        modelBuilder.Entity<OeeRecord>(entity =>
         {
-            entity.HasKey(x => x.Id);
-            entity.Property(x => x.RecordTime).IsRequired();
-            entity.Property(x => x.Remarks).HasMaxLength(500);
-            entity.Property(x => x.CreatedAt).IsRequired();
-            entity.Property(x => x.UpdatedAt).IsRequired();
+            entity.ToTable("OeeRecords");
+            entity.HasIndex(x => new { x.ProductionRunId, x.RecordTime });
+            ConfigureQuantities(entity);
+            entity.Property(x => x.Availability).HasPrecision(6, 3);
+            entity.Property(x => x.Performance).HasPrecision(6, 3);
+            entity.Property(x => x.Quality).HasPrecision(6, 3);
+            entity.Property(x => x.Oee).HasPrecision(6, 3);
+            ConfigureRunDimensions(entity);
+        });
 
-            entity.HasOne(x => x.ProductionLine)
-                .WithMany(x => x.CycleTimeRecords)
-                .HasForeignKey(x => x.ProductionLineId)
-                .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<DowntimeReason>(entity =>
+        {
+            entity.ToTable("DowntimeReasons");
+            entity.Property(x => x.Code).IsRequired().HasMaxLength(50);
+            entity.Property(x => x.Name).IsRequired().HasMaxLength(200);
+            entity.Property(x => x.Category).IsRequired().HasMaxLength(50);
+            entity.HasIndex(x => x.Code).IsUnique();
         });
 
         modelBuilder.Entity<DowntimeEvent>(entity =>
         {
-            entity.HasKey(x => x.Id);
-            entity.Property(x => x.StartTime).IsRequired();
-            entity.Property(x => x.EndTime).IsRequired();
-            entity.Property(x => x.DowntimeType).IsRequired().HasMaxLength(100);
-            entity.Property(x => x.Reason).IsRequired().HasMaxLength(500);
-            entity.Property(x => x.Category).HasMaxLength(100);
-            entity.Property(x => x.CreatedBy).HasMaxLength(100);
-            entity.Property(x => x.CreatedAt).IsRequired();
-            entity.Property(x => x.UpdatedAt).IsRequired();
+            entity.ToTable("DowntimeEvents");
+            entity.Property(x => x.Comment).HasMaxLength(1000);
+            entity.HasIndex(x => new { x.ProductionRunId, x.StartTime });
+            ConfigureRunDimensions(entity);
+            entity.HasOne(x => x.DowntimeReason).WithMany(x => x.DowntimeEvents)
+                .HasForeignKey(x => x.DowntimeReasonId).OnDelete(DeleteBehavior.SetNull);
+        });
 
-            entity.HasOne(x => x.ProductionLine)
-                .WithMany(x => x.DowntimeEvents)
-                .HasForeignKey(x => x.ProductionLineId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            entity.HasOne(x => x.Shift)
-                .WithMany(x => x.DowntimeEvents)
-                .HasForeignKey(x => x.ShiftId)
-                .OnDelete(DeleteBehavior.SetNull);
+        modelBuilder.Entity<LineStatusSnapshot>(entity =>
+        {
+            entity.ToTable("LineStatusSnapshots");
+            entity.Property(x => x.Status).IsRequired().HasMaxLength(50);
+            entity.Property(x => x.CycleTimeTargetSeconds).HasPrecision(10, 3);
+            entity.Property(x => x.CycleTimeActualSeconds).HasPrecision(10, 3);
+            entity.HasIndex(x => new { x.ProductionLineId, x.ShiftCalendarId, x.SnapshotTime });
+            ConfigureSnapshotDimensions(entity);
         });
 
         modelBuilder.Entity<KpiSummary>(entity =>
         {
-            entity.HasKey(x => x.Id);
-            entity.Property(x => x.Date).IsRequired();
-            entity.Property(x => x.Productivity).HasPrecision(5, 2);
-            entity.Property(x => x.Fttq).HasPrecision(5, 2);
-            entity.Property(x => x.LastChangeoverDuration).HasMaxLength(50);
-            entity.Property(x => x.AvgChangeoverDuration).HasMaxLength(50);
-            entity.Property(x => x.CreatedAt).IsRequired();
-            entity.Property(x => x.UpdatedAt).IsRequired();
-
-            entity.HasOne(x => x.ProductionLine)
-                .WithMany(x => x.KpiSummaries)
-                .HasForeignKey(x => x.ProductionLineId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            entity.HasOne(x => x.Shift)
-                .WithMany(x => x.KpiSummaries)
-                .HasForeignKey(x => x.ShiftId)
-                .OnDelete(DeleteBehavior.SetNull);
+            entity.ToTable("KpiSummaries");
+            entity.Property(x => x.Productivity).HasPrecision(6, 3);
+            entity.Property(x => x.Fttq).HasPrecision(6, 3);
+            entity.Property(x => x.LastShiftQty).HasPrecision(18, 3);
+            entity.Property(x => x.AvgLotSizeWeek).HasPrecision(18, 3);
+            entity.HasIndex(x => new { x.ProductionLineId, x.ShiftCalendarId, x.SnapshotTime });
+            ConfigureSnapshotDimensions(entity);
         });
+    }
+
+    private static void ConfigureQuantities<TEntity>(
+        Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity> entity)
+        where TEntity : AuditableEntity
+    {
+        foreach (var propertyName in new[] { "TargetQty", "TotalQty", "ActualQty", "GoodQty", "ScrapQty" })
+        {
+            if (typeof(TEntity).GetProperty(propertyName) is not null)
+            {
+                entity.Property<decimal>(propertyName).HasPrecision(18, 3);
+            }
+        }
+    }
+
+    private static void ConfigureRunDimensions<TEntity>(
+        Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity> entity)
+        where TEntity : AuditableEntity
+    {
+        entity.HasOne(typeof(ProductionRun), nameof(OeeRecord.ProductionRun)).WithMany()
+            .HasForeignKey(nameof(OeeRecord.ProductionRunId)).OnDelete(DeleteBehavior.Cascade);
+        entity.HasOne(typeof(ProductionLine), nameof(OeeRecord.ProductionLine)).WithMany()
+            .HasForeignKey(nameof(OeeRecord.ProductionLineId)).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne(typeof(Machine), nameof(OeeRecord.Machine)).WithMany()
+            .HasForeignKey(nameof(OeeRecord.MachineId)).OnDelete(DeleteBehavior.SetNull);
+        entity.HasOne(typeof(ShiftCalendar), nameof(OeeRecord.ShiftCalendar)).WithMany()
+            .HasForeignKey(nameof(OeeRecord.ShiftCalendarId)).OnDelete(DeleteBehavior.Restrict);
+    }
+
+    private static void ConfigureSnapshotDimensions<TEntity>(
+        Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity> entity)
+        where TEntity : AuditableEntity
+    {
+        entity.HasOne(typeof(ProductionLine), nameof(LineStatusSnapshot.ProductionLine)).WithMany()
+            .HasForeignKey(nameof(LineStatusSnapshot.ProductionLineId)).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne(typeof(ProductionRun), nameof(LineStatusSnapshot.ProductionRun)).WithMany()
+            .HasForeignKey(nameof(LineStatusSnapshot.ProductionRunId)).OnDelete(DeleteBehavior.SetNull);
+        entity.HasOne(typeof(ShiftCalendar), nameof(LineStatusSnapshot.ShiftCalendar)).WithMany()
+            .HasForeignKey(nameof(LineStatusSnapshot.ShiftCalendarId)).OnDelete(DeleteBehavior.Restrict);
     }
 }
