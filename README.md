@@ -127,9 +127,12 @@ npm run build
 - ✅ **Sprint 3:** Dashboard Frontend MVP
 - ✅ **Sprint 4:** Dashboard Polish & Interaction
 - ✅ **Sprint 4.5:** Project Packaging
-- ➡️ **Sprint 5:** OEE / KPI Calculation Engine
-- ⏳ **Sprint 2B:** Quality / Alarm / Maintenance
-- ⏳ **Sprint 6–8:** AI Copilot, AI Dashboard Analysis, and Knowledge Base / RAG
-- ⏳ **Sprint 9–12:** Manufacturing Analytics, Authentication, Deployment, and Open Source Finalization
+- ✅ **Sprint 5:** OEE / KPI Calculation Engine
+- ✅ **Sprint 2B:** Quality / Alarm / Maintenance Data Model
+- ➡️ **Sprint 6A:** Master Data Maintenance UI
+- ➡️ **Sprint 6B:** Production / Quality / Alarm / Maintenance UI
+- ⏳ **Sprint 7:** AI Copilot Basic Chat
+- ⏳ **Sprint 8:** AI Dashboard Analysis
+- ⏳ **Sprint 9:** Knowledge Base / RAG
 
-See the [detailed development roadmap](docs/roadmap.md) for scope and delivery boundaries. Sprint identifiers retain their historical labels, while the roadmap lists them in intended execution order.
+See the [detailed development roadmap](docs/roadmap.md) for scope and delivery boundaries. Operational maintenance interfaces are completed before AI development begins.

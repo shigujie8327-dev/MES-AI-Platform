@@ -255,6 +255,8 @@ public static class DemoDashboardDataSeeder
             .FirstAsync(x => x.Id == Guid.Parse("10000000-0000-4000-8000-000000000009"), cancellationToken);
         var run = await dbContext.ProductionRuns
             .FirstAsync(x => x.Id == Guid.Parse("10000000-0000-4000-8000-000000000010"), cancellationToken);
+        var line = await dbContext.ProductionLines
+            .FirstAsync(x => x.Id == LineId, cancellationToken);
         var oeeRecord = await dbContext.OeeRecords
             .Where(x => x.ProductionRunId == run.Id)
             .OrderByDescending(x => x.RecordTime)
@@ -285,6 +287,15 @@ public static class DemoDashboardDataSeeder
         run.Status = "Running";
         run.UpdatedAt = now;
         run.UpdatedBy = "ShopfloorScenarioSeed";
+
+        line.ShortName = "CMA Welding";
+        line.ProcessType = "By PLC";
+        line.LineType = "Welding / Assembly";
+        line.Area = "Body Shop";
+        line.LineGroup = "CMA";
+        line.IntervalMode = "Hour";
+        line.UpdatedAt = now;
+        line.UpdatedBy = "ShopfloorScenarioSeed";
 
         var calculatedOee = oeeCalculationService.Calculate(
             new OeeCalculationInput(201, 139, 61, 42m, 36m, 36m, 0m));

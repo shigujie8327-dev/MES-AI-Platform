@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { AlertCircle, Bot, ChevronRight, Radio, RefreshCw, ShieldCheck } from 'lucide-react'
+import { AlertCircle, Bot, ChevronRight, Radio, RefreshCw, Settings, ShieldCheck } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { getDashboardFilters, getLineOverview } from './api/dashboard'
 import type { DashboardFilters, LineOverview } from './types/dashboard'
 import { TopFilterBar } from './components/TopFilterBar'
@@ -68,6 +69,7 @@ function App() {
             <div><h1 className="text-lg font-black tracking-tight">MES AI Platform</h1><div className="mt-0.5 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[.16em] text-blue-100"><span>{t('demoFactory')}</span><ChevronRight size={10} /><span>{t('shanghaiPlant')}</span></div></div>
           </div>
           <div className="flex items-center gap-3">
+            <Link to="/management" aria-label="Management Console" className="flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/20"><Settings size={14} /><span className="hidden md:inline">{language === 'zh' ? '管理控制台' : 'Management'}</span></Link>
             <button onClick={() => setLanguage(language === 'en' ? 'zh' : 'en')} className="rounded-lg border border-white/25 bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/20" aria-label="Switch language">{language === 'en' ? t('chinese') : t('english')}</button>
             <div className="hidden items-center gap-5 sm:flex">
               <div className="flex items-center gap-2 rounded-full border border-white/15 bg-slate-950/15 px-3 py-1.5 backdrop-blur-sm"><ShieldCheck size={14} className="text-sky-200" /><span className="text-[10px] font-bold uppercase tracking-wider text-blue-50">{t('systemHealthy')}</span></div>

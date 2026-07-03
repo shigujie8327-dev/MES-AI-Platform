@@ -1,9 +1,11 @@
+using MES.Domain.Alarm;
 using MES.Domain.Common;
 using MES.Domain.Downtime;
 using MES.Domain.MasterData;
 using MES.Domain.OEE;
 using MES.Domain.Organization;
 using MES.Domain.Production;
+using MES.Domain.Quality;
 using MES.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
@@ -38,13 +40,15 @@ public static class ApiEndpointExtensions
         api.MapCrud<DowntimeEvent>("/downtime-events");
         api.MapCrud<LineStatusSnapshot>("/line-status-snapshots");
         api.MapCrud<KpiSummary>("/kpi-summaries");
+        api.MapCrud<DefectReason>("/defect-reasons");
+        api.MapCrud<AlarmDefinition>("/alarm-definitions");
 
         return endpoints;
     }
 
     private static RouteGroupBuilder MapCrud<TEntity>(
         this RouteGroupBuilder api,
-        string pattern) where TEntity : AuditableEntity
+        string pattern) where TEntity : BaseEntity
     {
         var group = api.MapGroup(pattern);
 
@@ -88,10 +92,21 @@ public static class ApiEndpointExtensions
                 return Results.NotFound();
             }
 
-            var createdAt = entity.CreatedAt;
-            db.Entry(entity).CurrentValues.SetValues(input);
-            entity.Id = id;
-            entity.CreatedAt = createdAt;
+            var entry = db.Entry(entity);
+            foreach (var property in entry.Metadata.GetProperties())
+            {
+                if (property.IsPrimaryKey()
+                    || property.Name is nameof(BaseEntity.CreatedAt)
+                        or "CreatedBy"
+                        or nameof(BaseEntity.UpdatedAt)
+                        or "UpdatedBy")
+                {
+                    continue;
+                }
+
+                entry.Property(property.Name).CurrentValue = property.PropertyInfo?.GetValue(input);
+            }
+
             entity.UpdatedAt = DateTime.UtcNow;
             await db.SaveChangesAsync(cancellationToken);
 
