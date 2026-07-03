@@ -120,12 +120,12 @@ npm run build
 
 ## Current Roadmap
 
-- **Completed:** MES core model and PostgreSQL migrations
-- **Completed:** Dashboard read model, demo seed data, and REST APIs
-- **Completed:** Dashboard Frontend MVP, filtering, auto-refresh, and responsive polish
-- **Next:** Sprint 2B manufacturing entities and expanded operational workflows
-- **Planned:** Authentication and role-based access control
-- **Planned:** AI Copilot, prompt templates, knowledge documents, and embeddings
-- **Planned:** Real-time machine integration, alarms, maintenance, and advanced analytics
+- **Completed — Sprint 0:** Environment and solution setup
+- **Completed — Sprint 1:** Clean Architecture and PostgreSQL foundation
+- **Completed — Sprint 2A:** MES core model, Dashboard APIs, demo data, and Dashboard Frontend MVP
+- **Next — Sprint 2B:** Manufacturing entities and operational workflows
+- **Planned — Sprint 3–4:** Authentication, role-based access, and real-time equipment integration
+- **Planned — Sprint 5–6:** AI Copilot and Knowledge Base (RAG)
+- **Planned — Sprint 7–8:** Advanced manufacturing analytics, Docker, and deployment
 
-Authentication, Sprint 2B entities, and AI Copilot are intentionally outside the current MVP scope.
+See the [detailed development roadmap](docs/roadmap.md) for scope and delivery boundaries. Authentication, Sprint 2B workflows, live equipment connectivity, and AI Copilot are intentionally outside the completed Dashboard MVP.
