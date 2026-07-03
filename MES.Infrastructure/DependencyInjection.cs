@@ -12,7 +12,10 @@ public static class DependencyInjection
     {
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<IDashboardCalculationService, DashboardCalculationService>();
+        services.AddSingleton<IKpiStatusService, KpiStatusService>();
         services.AddSingleton<IOeeCalculationService, OeeCalculationService>();
+        services.AddSingleton<IKpiCalculationService, KpiCalculationService>();
         return services;
     }
 }

@@ -16,6 +16,8 @@ export interface ShiftOption {
   endDateTime: string
 }
 
+export type KpiHealthStatus = 'Unknown' | 'Good' | 'Warning' | 'Critical'
+
 export interface OeeOverview {
   recordTime: string
   plannedTimeMinutes: number
@@ -29,6 +31,10 @@ export interface OeeOverview {
   performance: number
   quality: number
   oee: number
+  oeeStatus: KpiHealthStatus
+  availabilityStatus: KpiHealthStatus
+  performanceStatus: KpiHealthStatus
+  qualityStatus: KpiHealthStatus
 }
 
 export interface LineStatus {

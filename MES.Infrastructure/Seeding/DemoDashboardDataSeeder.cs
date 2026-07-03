@@ -1,4 +1,5 @@
 using MES.Application.Interfaces;
+using MES.Application.Models.Calculations;
 using MES.Domain.Downtime;
 using MES.Domain.MasterData;
 using MES.Domain.OEE;
@@ -20,6 +21,7 @@ public static class DemoDashboardDataSeeder
     {
         if (await dbContext.Factories.AnyAsync(x => x.Code == "DEMO", cancellationToken))
         {
+            await ApplyShopfloorScenarioAsync(dbContext, oeeCalculationService, cancellationToken);
             return;
         }
 
@@ -135,7 +137,8 @@ public static class DemoDashboardDataSeeder
             CreatedBy = "Seed"
         };
 
-        var calculatedOee = oeeCalculationService.Calculate(720, 650, 720, 690, 680);
+        var calculatedOee = oeeCalculationService.Calculate(
+            new OeeCalculationInput(720, 650, 70, 720, 690, 680, 10));
         var oee = new OeeRecord
         {
             Id = Guid.Parse("10000000-0000-4000-8000-000000000011"),
@@ -236,6 +239,115 @@ public static class DemoDashboardDataSeeder
             shiftCalendar, order, run, oee, status, kpi, unplanned, planned);
         dbContext.HourlyProductions.AddRange(hourly);
         dbContext.DowntimeEvents.AddRange(downtimes);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        await ApplyShopfloorScenarioAsync(dbContext, oeeCalculationService, cancellationToken);
+    }
+
+    private static async Task ApplyShopfloorScenarioAsync(
+        AppDbContext dbContext,
+        IOeeCalculationService oeeCalculationService,
+        CancellationToken cancellationToken)
+    {
+        var now = DateTime.UtcNow;
+        var material = await dbContext.Materials
+            .FirstAsync(x => x.Id == Guid.Parse("10000000-0000-4000-8000-000000000006"), cancellationToken);
+        var order = await dbContext.ProductionOrders
+            .FirstAsync(x => x.Id == Guid.Parse("10000000-0000-4000-8000-000000000009"), cancellationToken);
+        var run = await dbContext.ProductionRuns
+            .FirstAsync(x => x.Id == Guid.Parse("10000000-0000-4000-8000-000000000010"), cancellationToken);
+        var oeeRecord = await dbContext.OeeRecords
+            .Where(x => x.ProductionRunId == run.Id)
+            .OrderByDescending(x => x.RecordTime)
+            .FirstAsync(cancellationToken);
+        var lineStatus = await dbContext.LineStatusSnapshots
+            .Where(x => x.ProductionRunId == run.Id)
+            .OrderByDescending(x => x.SnapshotTime)
+            .FirstAsync(cancellationToken);
+        var kpi = await dbContext.KpiSummaries
+            .Where(x => x.ProductionRunId == run.Id)
+            .OrderByDescending(x => x.SnapshotTime)
+            .FirstAsync(cancellationToken);
+
+        material.Code = "90134558";
+        material.Name = "FWD K316 op60总成";
+        material.Description = "FWD K316 op60总成";
+        material.UpdatedAt = now;
+        material.UpdatedBy = "ShopfloorScenarioSeed";
+
+        order.Quantity = 42m;
+        order.UpdatedAt = now;
+        order.UpdatedBy = "ShopfloorScenarioSeed";
+
+        run.TargetQty = 42m;
+        run.TotalQty = 36m;
+        run.GoodQty = 36m;
+        run.ScrapQty = 0m;
+        run.Status = "Running";
+        run.UpdatedAt = now;
+        run.UpdatedBy = "ShopfloorScenarioSeed";
+
+        var calculatedOee = oeeCalculationService.Calculate(
+            new OeeCalculationInput(201, 139, 61, 42m, 36m, 36m, 0m));
+        oeeRecord.RecordTime = now;
+        oeeRecord.PlannedTimeMinutes = 201;
+        oeeRecord.RunTimeMinutes = 139;
+        oeeRecord.StopTimeMinutes = 61;
+        oeeRecord.TargetQty = 42m;
+        oeeRecord.TotalQty = 36m;
+        oeeRecord.GoodQty = 36m;
+        oeeRecord.ScrapQty = 0m;
+        oeeRecord.Availability = calculatedOee.Availability;
+        oeeRecord.Performance = calculatedOee.Performance;
+        oeeRecord.Quality = calculatedOee.Quality;
+        oeeRecord.Oee = calculatedOee.Oee;
+        oeeRecord.UpdatedAt = now;
+        oeeRecord.UpdatedBy = "ShopfloorScenarioSeed";
+
+        lineStatus.SnapshotTime = now;
+        lineStatus.Status = "Running";
+        lineStatus.StatusDurationMinutes = 25;
+        lineStatus.CycleTimeTargetSeconds = 200m;
+        lineStatus.CycleTimeActualSeconds = 259.44m;
+        lineStatus.ManPowerTarget = 8;
+        lineStatus.ManPowerActual = 7;
+        lineStatus.IssuesCount = 0;
+        lineStatus.ExceptionsCount = 0;
+        lineStatus.MaintenanceRequestCount = 118;
+        lineStatus.UpdatedAt = now;
+        lineStatus.UpdatedBy = "ShopfloorScenarioSeed";
+
+        kpi.SnapshotTime = now;
+        kpi.Productivity = 1.53m;
+        kpi.Fttq = 1m;
+        kpi.LastShiftQty = 174m;
+        kpi.AvgLotSizeWeek = 624m;
+        kpi.LastChangeoverMinutes = 294;
+        kpi.AvgChangeoverMinutesWeek = 57;
+        kpi.UpdatedAt = now;
+        kpi.UpdatedBy = "ShopfloorScenarioSeed";
+
+        var hourly = await dbContext.HourlyProductions
+            .Where(x => x.ProductionRunId == run.Id)
+            .OrderBy(x => x.PeriodStart)
+            .ToListAsync(cancellationToken);
+        var targetByHour = new decimal[] { 10m, 11m, 11m, 10m };
+        var actualByHour = new decimal[] { 8m, 10m, 9m, 9m };
+        for (var index = 0; index < hourly.Count; index++)
+        {
+            if (index >= targetByHour.Length)
+            {
+                dbContext.HourlyProductions.Remove(hourly[index]);
+                continue;
+            }
+
+            hourly[index].TargetQty = targetByHour[index];
+            hourly[index].ActualQty = actualByHour[index];
+            hourly[index].GoodQty = actualByHour[index];
+            hourly[index].ScrapQty = 0m;
+            hourly[index].UpdatedAt = now;
+            hourly[index].UpdatedBy = "ShopfloorScenarioSeed";
+        }
+
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 

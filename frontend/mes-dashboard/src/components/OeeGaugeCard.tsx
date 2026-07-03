@@ -1,10 +1,13 @@
 import ReactECharts from 'echarts-for-react'
+import type { KpiHealthStatus } from '../types/dashboard'
 import { formatPercent } from '../utils/formatters'
+import { getKpiStatusColor } from '../utils/kpiStatusColors'
 
-interface Props { label: string; value: number; color: string; primary?: boolean }
+interface Props { label: string; value: number; status: KpiHealthStatus; primary?: boolean }
 
-export function OeeGaugeCard({ label, value, color, primary = false }: Props) {
+export function OeeGaugeCard({ label, value, status, primary = false }: Props) {
   const percent = Math.max(0, Math.min(100, value * 100))
+  const color = getKpiStatusColor(status)
   const option = {
     animationDuration: 700,
     series: [{

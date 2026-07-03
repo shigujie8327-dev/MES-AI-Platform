@@ -1,22 +1,24 @@
 import { AlertTriangle, Gauge, Users, Wrench } from 'lucide-react'
 import type { LineStatus } from '../types/dashboard'
+import { useI18n } from '../i18n'
 
 export function LineStatusPanel({ status }: { status: LineStatus }) {
+  const { t, translateValue } = useI18n()
   const stats = [
-    { label: 'Cycle Time', value: `${status.cycleTimeActualSeconds}s`, sub: `Target ${status.cycleTimeTargetSeconds}s`, icon: Gauge, tone: status.cycleTimeActualSeconds <= status.cycleTimeTargetSeconds ? 'text-emerald-600' : 'text-amber-600' },
-    { label: 'Man Power', value: status.manPowerActual, sub: `Target ${status.manPowerTarget}`, icon: Users, tone: 'text-blue-600' },
-    { label: 'Issues', value: status.issuesCount, sub: `${status.exceptionsCount} exceptions`, icon: AlertTriangle, tone: 'text-amber-600' },
-    { label: 'Maintenance', value: status.maintenanceRequestCount, sub: 'Open requests', icon: Wrench, tone: 'text-violet-600' },
+    { label: t('cycleTime'), value: `${status.cycleTimeActualSeconds}s`, sub: `${t('target')} ${status.cycleTimeTargetSeconds}s`, icon: Gauge, tone: status.cycleTimeActualSeconds <= status.cycleTimeTargetSeconds ? 'text-emerald-600' : 'text-amber-600' },
+    { label: t('manPower'), value: status.manPowerActual, sub: `${t('target')} ${status.manPowerTarget}`, icon: Users, tone: 'text-blue-600' },
+    { label: t('issues'), value: status.issuesCount, sub: `${status.exceptionsCount} ${t('exceptions')}`, icon: AlertTriangle, tone: 'text-amber-600' },
+    { label: t('maintenance'), value: status.maintenanceRequestCount, sub: t('openRequests'), icon: Wrench, tone: 'text-violet-600' },
   ]
   return (
     <section className="dashboard-card h-full rounded-xl p-4">
       <header className="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-800">Line Status</h2>
-        <span className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700"><span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />{status.status}</span>
+        <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-800">{t('lineStatus')}</h2>
+        <span className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700"><span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />{translateValue(status.status)}</span>
       </header>
       <div className="my-4 rounded-xl bg-gradient-to-br from-blue-600 via-blue-700 to-blue-950 px-5 py-4 text-white shadow-[0_8px_20px_rgba(30,64,175,.18)]">
-        <p className="text-[10px] font-bold uppercase tracking-[.16em] text-blue-200">Current state duration</p>
-        <div className="mt-1 flex items-end justify-between"><span className="text-3xl font-black">{status.statusDurationMinutes}<small className="ml-1 text-sm font-semibold text-blue-200">min</small></span><span className="text-xs text-blue-100">Updated {new Date(status.snapshotTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></div>
+        <p className="text-[10px] font-bold uppercase tracking-[.16em] text-blue-200">{t('currentStateDuration')}</p>
+        <div className="mt-1 flex items-end justify-between"><span className="text-3xl font-black">{status.statusDurationMinutes}<small className="ml-1 text-sm font-semibold text-blue-200">min</small></span><span className="text-xs text-blue-100">{t('updated')} {new Date(status.snapshotTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></div>
       </div>
       <div className="grid grid-cols-2 gap-3">
         {stats.map(({ label, value, sub, icon: Icon, tone }) => (

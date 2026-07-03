@@ -1,5 +1,6 @@
 using MES.Application.DTOs;
 using MES.Application.Interfaces;
+using MES.Application.Models.Calculations;
 using Microsoft.EntityFrameworkCore;
 
 namespace MES.Infrastructure.Services;
@@ -166,15 +167,22 @@ public sealed class DashboardService(
     {
         if (record is null)
         {
-            return new(DateTime.UtcNow, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            return new(
+                DateTime.UtcNow, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                KpiHealthStatus.Unknown,
+                KpiHealthStatus.Unknown,
+                KpiHealthStatus.Unknown,
+                KpiHealthStatus.Unknown);
         }
 
-        var result = oeeCalculationService.Calculate(
+        var result = oeeCalculationService.Calculate(new OeeCalculationInput(
             record.PlannedTimeMinutes,
             record.RunTimeMinutes,
+            record.StopTimeMinutes,
             record.TargetQty,
             record.TotalQty,
-            record.GoodQty);
+            record.GoodQty,
+            record.ScrapQty));
 
         return new(
             record.RecordTime,
@@ -188,6 +196,10 @@ public sealed class DashboardService(
             result.Availability,
             result.Performance,
             result.Quality,
-            result.Oee);
+            result.Oee,
+            result.OeeStatus,
+            result.AvailabilityStatus,
+            result.PerformanceStatus,
+            result.QualityStatus);
     }
 }

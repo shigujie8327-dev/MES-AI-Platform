@@ -120,12 +120,16 @@ npm run build
 
 ## Current Roadmap
 
-- **Completed — Sprint 0:** Environment and solution setup
-- **Completed — Sprint 1:** Clean Architecture and PostgreSQL foundation
-- **Completed — Sprint 2A:** MES core model, Dashboard APIs, demo data, and Dashboard Frontend MVP
-- **Next — Sprint 2B:** Manufacturing entities and operational workflows
-- **Planned — Sprint 3–4:** Authentication, role-based access, and real-time equipment integration
-- **Planned — Sprint 5–6:** AI Copilot and Knowledge Base (RAG)
-- **Planned — Sprint 7–8:** Advanced manufacturing analytics, Docker, and deployment
+- ✅ **Sprint 0:** Environment Setup
+- ✅ **Sprint 1:** Foundation Backend
+- ✅ **Sprint 2A:** Dashboard Core Data Model
+- ✅ **Sprint 2A+:** Dashboard API + Seed Data
+- ✅ **Sprint 3:** Dashboard Frontend MVP
+- ✅ **Sprint 4:** Dashboard Polish & Interaction
+- ✅ **Sprint 4.5:** Project Packaging
+- ➡️ **Sprint 5:** OEE / KPI Calculation Engine
+- ⏳ **Sprint 2B:** Quality / Alarm / Maintenance
+- ⏳ **Sprint 6–8:** AI Copilot, AI Dashboard Analysis, and Knowledge Base / RAG
+- ⏳ **Sprint 9–12:** Manufacturing Analytics, Authentication, Deployment, and Open Source Finalization
 
-See the [detailed development roadmap](docs/roadmap.md) for scope and delivery boundaries. Authentication, Sprint 2B workflows, live equipment connectivity, and AI Copilot are intentionally outside the completed Dashboard MVP.
+See the [detailed development roadmap](docs/roadmap.md) for scope and delivery boundaries. Sprint identifiers retain their historical labels, while the roadmap lists them in intended execution order.

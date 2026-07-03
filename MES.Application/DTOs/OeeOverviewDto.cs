@@ -1,3 +1,5 @@
+using MES.Application.Models.Calculations;
+
 namespace MES.Application.DTOs;
 
 public sealed record OeeOverviewDto(
@@ -12,4 +14,8 @@ public sealed record OeeOverviewDto(
     decimal Availability,
     decimal Performance,
     decimal Quality,
-    decimal Oee);
+    decimal Oee,
+    KpiHealthStatus OeeStatus,
+    KpiHealthStatus AvailabilityStatus,
+    KpiHealthStatus PerformanceStatus,
+    KpiHealthStatus QualityStatus);

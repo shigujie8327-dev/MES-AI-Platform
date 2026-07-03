@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MES.Shared", "MES.Shared\ME
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MES.Infrastructure", "MES.Infrastructure\MES.Infrastructure.csproj", "{43E4EECC-C132-4DE1-8DA1-86B895924C56}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MES.Application.Tests", "MES.Application.Tests\MES.Application.Tests.csproj", "{B6236B9E-3A08-4CDA-9EBB-A1B8E2D01C5A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -83,6 +85,18 @@ Global
 		{43E4EECC-C132-4DE1-8DA1-86B895924C56}.Release|x64.Build.0 = Release|Any CPU
 		{43E4EECC-C132-4DE1-8DA1-86B895924C56}.Release|x86.ActiveCfg = Release|Any CPU
 		{43E4EECC-C132-4DE1-8DA1-86B895924C56}.Release|x86.Build.0 = Release|Any CPU
+		{B6236B9E-3A08-4CDA-9EBB-A1B8E2D01C5A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B6236B9E-3A08-4CDA-9EBB-A1B8E2D01C5A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B6236B9E-3A08-4CDA-9EBB-A1B8E2D01C5A}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{B6236B9E-3A08-4CDA-9EBB-A1B8E2D01C5A}.Debug|x64.Build.0 = Debug|Any CPU
+		{B6236B9E-3A08-4CDA-9EBB-A1B8E2D01C5A}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{B6236B9E-3A08-4CDA-9EBB-A1B8E2D01C5A}.Debug|x86.Build.0 = Debug|Any CPU
+		{B6236B9E-3A08-4CDA-9EBB-A1B8E2D01C5A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B6236B9E-3A08-4CDA-9EBB-A1B8E2D01C5A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B6236B9E-3A08-4CDA-9EBB-A1B8E2D01C5A}.Release|x64.ActiveCfg = Release|Any CPU
+		{B6236B9E-3A08-4CDA-9EBB-A1B8E2D01C5A}.Release|x64.Build.0 = Release|Any CPU
+		{B6236B9E-3A08-4CDA-9EBB-A1B8E2D01C5A}.Release|x86.ActiveCfg = Release|Any CPU
+		{B6236B9E-3A08-4CDA-9EBB-A1B8E2D01C5A}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
