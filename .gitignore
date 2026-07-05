@@ -4,5 +4,7 @@ node_modules/
 **/dist/
 .vs/
 work/
+outputs/
+project-solo/
 *.user
 *.suo

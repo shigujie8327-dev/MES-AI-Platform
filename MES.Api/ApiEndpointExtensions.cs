@@ -2,6 +2,7 @@ using MES.Domain.Alarm;
 using MES.Domain.Common;
 using MES.Domain.Downtime;
 using MES.Domain.MasterData;
+using MES.Domain.Maintenance;
 using MES.Domain.OEE;
 using MES.Domain.Organization;
 using MES.Domain.Production;
@@ -32,6 +33,13 @@ public static class ApiEndpointExtensions
         api.MapCrud<Material>("/materials");
         api.MapCrud<Shift>("/shifts");
         api.MapCrud<ShiftCalendar>("/shift-calendars");
+        api.MapGet("/shift-options", async (AppDbContext db, CancellationToken cancellationToken) =>
+            Results.Ok(await db.ShiftCalendars.AsNoTracking()
+                .Include(calendar => calendar.Shift)
+                .OrderByDescending(calendar => calendar.WorkDate)
+                .Take(200)
+                .Select(calendar => new { id = calendar.Id, code = calendar.Shift.Code, name = calendar.Shift.Name + " · " + calendar.WorkDate })
+                .ToListAsync(cancellationToken)));
         api.MapCrud<ProductionOrder>("/production-orders");
         api.MapCrud<ProductionRun>("/production-runs");
         api.MapCrud<OeeRecord>("/oee-records");
@@ -42,6 +50,18 @@ public static class ApiEndpointExtensions
         api.MapCrud<KpiSummary>("/kpi-summaries");
         api.MapCrud<DefectReason>("/defect-reasons");
         api.MapCrud<AlarmDefinition>("/alarm-definitions");
+        api.MapCrud<QualityInspection>("/quality-inspections");
+        api.MapCrud<DefectRecord>("/defect-records");
+        api.MapCrud<AlarmEvent>("/alarm-events");
+        api.MapCrud<MaintenanceRequest>("/maintenance-requests");
+        api.MapCrud<MaintenanceWorkOrder>("/maintenance-work-orders");
+
+        api.MapGet("/quality-inspection-options", async (AppDbContext db, CancellationToken cancellationToken) =>
+            Results.Ok(await db.QualityInspections.AsNoTracking().OrderByDescending(x => x.InspectionTime).Take(200)
+                .Select(x => new { id = x.Id, code = x.InspectionTime.ToString("yyyy-MM-dd HH:mm"), name = x.Result }).ToListAsync(cancellationToken)));
+        api.MapGet("/maintenance-request-options", async (AppDbContext db, CancellationToken cancellationToken) =>
+            Results.Ok(await db.MaintenanceRequests.AsNoTracking().OrderByDescending(x => x.RequestTime).Take(200)
+                .Select(x => new { id = x.Id, code = x.RequestType, name = x.Description }).ToListAsync(cancellationToken)));
 
         return endpoints;
     }
@@ -50,14 +70,46 @@ public static class ApiEndpointExtensions
         this RouteGroupBuilder api,
         string pattern) where TEntity : BaseEntity
     {
-        var group = api.MapGroup(pattern);
+        var group = api.MapGroup(pattern).WithTags(typeof(TEntity).Name);
 
-        group.MapGet("/", async (AppDbContext db, CancellationToken cancellationToken) =>
-            Results.Ok(await db.Set<TEntity>()
+        group.MapGet("", async (HttpRequest request, AppDbContext db, CancellationToken cancellationToken) =>
+        {
+            var records = await db.Set<TEntity>()
                 .AsNoTracking()
                 .OrderBy(entity => entity.Id)
-                .Take(200)
-                .ToListAsync(cancellationToken)));
+                .Take(2000)
+                .ToListAsync(cancellationToken);
+
+            static object? Value(TEntity entity, string name) => typeof(TEntity).GetProperty(name)?.GetValue(entity);
+            foreach (var (queryName, propertyName) in new[]
+            {
+                ("status", "Status"), ("severity", "Severity"), ("priority", "Priority"),
+                ("alarmLevel", "AlarmLevel"), ("machineId", "MachineId"), ("productionRunId", "ProductionRunId")
+            })
+            {
+                if (request.Query.TryGetValue(queryName, out var expected) && !string.IsNullOrWhiteSpace(expected))
+                    records = records.Where(entity => string.Equals(Convert.ToString(Value(entity, propertyName)), expected, StringComparison.OrdinalIgnoreCase)).ToList();
+            }
+
+            if (request.Query.TryGetValue("search", out var search) && !string.IsNullOrWhiteSpace(search))
+            {
+                var stringProperties = typeof(TEntity).GetProperties().Where(property => property.PropertyType == typeof(string)).ToArray();
+                records = records.Where(entity => stringProperties.Any(property =>
+                    Convert.ToString(property.GetValue(entity))?.Contains(search!, StringComparison.OrdinalIgnoreCase) == true)).ToList();
+            }
+
+            var dateProperty = new[] { "InspectionTime", "AlarmTime", "RequestTime", "PlannedStartTime", "CreatedAt" }
+                .Select(name => typeof(TEntity).GetProperty(name)).FirstOrDefault(property => property is not null);
+            if (dateProperty is not null)
+            {
+                if (DateTime.TryParse(request.Query["dateFrom"], out var dateFrom)) records = records.Where(entity => Convert.ToDateTime(dateProperty.GetValue(entity)) >= dateFrom).ToList();
+                if (DateTime.TryParse(request.Query["dateTo"], out var dateTo)) records = records.Where(entity => Convert.ToDateTime(dateProperty.GetValue(entity)) <= dateTo).ToList();
+            }
+
+            var page = int.TryParse(request.Query["page"], out var requestedPage) ? Math.Max(1, requestedPage) : 1;
+            var pageSize = int.TryParse(request.Query["pageSize"], out var requestedSize) ? Math.Clamp(requestedSize, 1, 200) : 200;
+            return Results.Ok(records.Skip((page - 1) * pageSize).Take(pageSize));
+        });
 
         group.MapGet("/{id:guid}", async (Guid id, AppDbContext db, CancellationToken cancellationToken) =>
         {
@@ -68,7 +120,7 @@ public static class ApiEndpointExtensions
             return entity is null ? Results.NotFound() : Results.Ok(entity);
         });
 
-        group.MapPost("/", async (TEntity entity, AppDbContext db, CancellationToken cancellationToken) =>
+        group.MapPost("", async (TEntity entity, AppDbContext db, CancellationToken cancellationToken) =>
         {
             entity.Id = Guid.NewGuid();
             entity.CreatedAt = DateTime.UtcNow;

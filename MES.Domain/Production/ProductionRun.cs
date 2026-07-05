@@ -5,6 +5,7 @@ namespace MES.Domain.Production;
 
 public class ProductionRun : AuditableEntity, IAggregateRoot
 {
+    public string RunNo { get; set; } = string.Empty;
     public Guid ProductionOrderId { get; set; }
     public ProductionOrder ProductionOrder { get; set; } = null!;
     public Guid ProductionLineId { get; set; }

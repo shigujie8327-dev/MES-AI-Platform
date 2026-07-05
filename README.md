@@ -129,8 +129,8 @@ npm run build
 - ✅ **Sprint 4.5:** Project Packaging
 - ✅ **Sprint 5:** OEE / KPI Calculation Engine
 - ✅ **Sprint 2B:** Quality / Alarm / Maintenance Data Model
-- ➡️ **Sprint 6A:** Master Data Maintenance UI
-- ➡️ **Sprint 6B:** Production / Quality / Alarm / Maintenance UI
+- ✅ **Sprint 6A:** Master Data Maintenance UI
+- ✅ **Sprint 6B:** Production / Quality / Alarm / Maintenance UI
 - ⏳ **Sprint 7:** AI Copilot Basic Chat
 - ⏳ **Sprint 8:** AI Dashboard Analysis
 - ⏳ **Sprint 9:** Knowledge Base / RAG

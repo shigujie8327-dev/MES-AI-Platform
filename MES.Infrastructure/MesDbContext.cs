@@ -169,6 +169,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<ProductionRun>(entity =>
         {
             entity.ToTable("ProductionRuns");
+            entity.Property(x => x.RunNo).IsRequired().HasMaxLength(100);
+            entity.HasIndex(x => x.RunNo).IsUnique();
             entity.Property(x => x.ProductionVersion).IsRequired().HasMaxLength(50);
             entity.Property(x => x.Status).IsRequired().HasMaxLength(50);
             ConfigureQuantities(entity);

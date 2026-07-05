@@ -1096,6 +1096,11 @@ namespace MES.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<string>("RunNo")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<decimal>("ScrapQty")
                         .HasPrecision(18, 3)
                         .HasColumnType("numeric(18,3)");
@@ -1133,6 +1138,9 @@ namespace MES.Infrastructure.Migrations
                     b.HasIndex("ProductionLineId");
 
                     b.HasIndex("ProductionOrderId");
+
+                    b.HasIndex("RunNo")
+                        .IsUnique();
 
                     b.HasIndex("ShiftCalendarId");
 

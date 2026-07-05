@@ -15,8 +15,8 @@ This is the canonical delivery roadmap for MES AI Platform. The current priority
 | Sprint 4 | Dashboard Polish | ✅ Completed |
 | Sprint 4.5 | Project Packaging | ✅ Completed |
 | Sprint 5 | OEE / KPI Calculation Engine | ✅ Completed |
-| Sprint 6A | Master Data Maintenance UI | ➡️ Next |
-| Sprint 6B | Production / Quality / Alarm / Maintenance UI | ➡️ Next sequence |
+| Sprint 6A | Master Data Maintenance UI | ✅ Completed |
+| Sprint 6B | Production / Quality / Alarm / Maintenance UI | ✅ Completed |
 | Sprint 7 | AI Copilot Basic Chat | ⏳ Planned |
 | Sprint 8 | AI Dashboard Analysis | ⏳ Planned |
 | Sprint 9 | Knowledge Base / RAG | ⏳ Planned |
@@ -65,23 +65,23 @@ This is the canonical delivery roadmap for MES AI Platform. The current priority
 - Added health classification for OEE, Availability, Performance, and Quality
 - Added real shopfloor test data and automated calculation tests
 
-## Next Delivery
+## Completed Operational UI
 
 ### Sprint 6A — Master Data Maintenance UI
 
-- Add list, create, edit, activate, and deactivate workflows
-- Cover factories, plants, production lines, work centers, and machines
-- Cover materials, shifts, and other required master data
-- Add validation, loading, error, empty, and confirmation states
-- Preserve Chinese and English UI support
+- Added list, create, edit, copy, delete/disable, refresh, and export workflows
+- Covered production lines, machines, materials, shifts, downtime reasons, defect reasons, and alarm definitions
+- Added reusable management grid, filter strip, toolbar, modal, status badge, and lookup patterns
+- Preserved Chinese and English UI support
 
 ### Sprint 6B — Production / Quality / Alarm / Maintenance UI
 
-- Add production order and production-run operational screens
-- Add quality inspection, defect recording, and defect-reason screens
-- Add alarm event monitoring, acknowledgement, and clearance workflows
-- Add maintenance request and work-order workflows
-- Connect operational records to machines and production runs
+- Added production order, production run, hourly production, and downtime event management screens
+- Added quality inspection and defect-record management screens
+- Added alarm event management with acknowledgement and clearance fields
+- Added maintenance request and maintenance work-order management screens
+- Connected operational records to machines, production runs, materials, defect reasons, alarm definitions, and maintenance requests
+- Added demo operational seed records for quality, alarm, and maintenance workflows
 
 ## Planned AI Delivery
 
@@ -103,4 +103,4 @@ This is the canonical delivery roadmap for MES AI Platform. The current priority
 
 ## Current Delivery Boundary
 
-The backend foundation, Dashboard, OEE/KPI engine, health status integration, bilingual UI, and Sprint 2B domain model are complete. Sprint 6A is the next implementation phase. AI development starts only after the operational maintenance interfaces in Sprint 6A and Sprint 6B.
+The backend foundation, Dashboard, OEE/KPI engine, health status integration, bilingual UI, Sprint 2B domain model, Sprint 6A master-data maintenance UI, and Sprint 6B operational maintenance UI are complete. AI development starts next with Sprint 7.

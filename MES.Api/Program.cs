@@ -58,7 +58,16 @@ app.MapGet("/", () => Results.Ok(new
         "/api/downtime-reasons",
         "/api/downtime-events",
         "/api/line-status-snapshots",
-        "/api/kpi-summaries"
+        "/api/kpi-summaries",
+        "/api/defect-reasons",
+        "/api/alarm-definitions",
+        "/api/quality-inspections",
+        "/api/defect-records",
+        "/api/alarm-events",
+        "/api/maintenance-requests",
+        "/api/maintenance-work-orders",
+        "/api/quality-inspection-options",
+        "/api/maintenance-request-options"
     }
 }));
 app.MapMesApi();

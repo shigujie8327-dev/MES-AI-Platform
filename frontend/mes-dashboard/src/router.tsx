@@ -7,6 +7,8 @@ import { MachinesPage } from './pages/management/MachinesPage'
 import { MaterialsPage } from './pages/management/MaterialsPage'
 import { ProductionLinesPage } from './pages/management/ProductionLinesPage'
 import { AlarmDefinitionsPage, DefectReasonsPage, DowntimeReasonsPage, ShiftsPage } from './pages/management/RemainingMasterDataPages'
+import { DowntimeEventsPage, HourlyProductionPage, ProductionOrdersPage, ProductionRunsPage } from './pages/management/ExecutionPages'
+import { AlarmEventsPage, DefectRecordsPage, MaintenanceRequestsPage, MaintenanceWorkOrdersPage, QualityInspectionsPage } from './pages/management/EventPages'
 
 export const router = createBrowserRouter([
   { element: <DashboardLayout />, children: [{ path: '/', element: <App /> }] },
@@ -20,6 +22,15 @@ export const router = createBrowserRouter([
       { path: 'downtime-reasons', element: <DowntimeReasonsPage /> },
       { path: 'defect-reasons', element: <DefectReasonsPage /> },
       { path: 'alarm-definitions', element: <AlarmDefinitionsPage /> },
+      { path: 'production-orders', element: <ProductionOrdersPage /> },
+      { path: 'production-runs', element: <ProductionRunsPage /> },
+      { path: 'hourly-production', element: <HourlyProductionPage /> },
+      { path: 'downtime-events', element: <DowntimeEventsPage /> },
+      { path: 'quality-inspections', element: <QualityInspectionsPage /> },
+      { path: 'defect-records', element: <DefectRecordsPage /> },
+      { path: 'alarm-events', element: <AlarmEventsPage /> },
+      { path: 'maintenance-requests', element: <MaintenanceRequestsPage /> },
+      { path: 'maintenance-work-orders', element: <MaintenanceWorkOrdersPage /> },
     ],
   },
 ])

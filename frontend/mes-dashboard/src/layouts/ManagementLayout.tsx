@@ -18,9 +18,27 @@ const masterDataLinks = [
   ['Alarm Definitions', '/management/alarm-definitions', BellRing],
 ] as const
 
+const executionLinks = [
+  ['Production Orders', '/management/production-orders', ClipboardCheck],
+  ['Production Runs', '/management/production-runs', Factory],
+  ['Hourly Production', '/management/hourly-production', Clock3],
+  ['Downtime Events', '/management/downtime-events', OctagonX],
+] as const
+
+const qualityLinks = [
+  ['Quality Inspections', '/management/quality-inspections', ClipboardCheck],
+  ['Defect Records', '/management/defect-records', ScanSearch],
+] as const
+
+const alarmLinks = [['Alarm Events', '/management/alarm-events', BellRing]] as const
+
+const maintenanceLinks = [
+  ['Maintenance Requests', '/management/maintenance-requests', Wrench],
+  ['Maintenance Work Orders', '/management/maintenance-work-orders', ClipboardCheck],
+] as const
+
 const comingSoonGroups = [
-  ['Execution', Factory], ['Quality', ClipboardCheck], ['Maintenance', Wrench],
-  ['Alarm', BellRing], ['AI Copilot', Bot], ['Knowledge Base', BookOpen], ['Settings', Settings],
+  ['AI Copilot', Bot], ['Knowledge Base', BookOpen], ['Settings', Settings],
 ] as const
 
 export function ManagementLayout() {
@@ -51,6 +69,14 @@ export function ManagementLayout() {
             {!collapsed && <p className="mb-2 px-3 text-[10px] font-black uppercase tracking-[.16em] text-slate-500">{mt('Master Data')}</p>}
             <div className="space-y-1">{masterDataLinks.map(([label, to, Icon]) => <NavLink key={to} to={to} className={linkClass} title={mt(label)}><Icon size={15} />{!collapsed && mt(label)}</NavLink>)}</div>
           </section>
+          <section>
+            {!collapsed && <p className="mb-2 px-3 text-[10px] font-black uppercase tracking-[.16em] text-slate-500">{mt('Execution')}</p>}
+            <div className="space-y-1">{executionLinks.map(([label, to, Icon]) => <NavLink key={to} to={to} className={linkClass} title={mt(label)}><Icon size={15} />{!collapsed && mt(label)}</NavLink>)}</div>
+          </section>
+          {[["Quality", qualityLinks], ["Alarm", alarmLinks], ["Maintenance", maintenanceLinks]].map(([group, links]) => <section key={group as string}>
+            {!collapsed && <p className="mb-2 px-3 text-[10px] font-black uppercase tracking-[.16em] text-slate-500">{mt(group as string)}</p>}
+            <div className="space-y-1">{(links as typeof qualityLinks).map(([label, to, Icon]) => <NavLink key={to} to={to} className={linkClass} title={mt(label)}><Icon size={15} />{!collapsed && mt(label)}</NavLink>)}</div>
+          </section>)}
           <section className="space-y-1">
             {comingSoonGroups.map(([label, Icon]) => (
               <div key={label} className={`flex cursor-not-allowed items-center rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 ${collapsed ? 'justify-center' : 'justify-between'}`} title={`${mt(label)} · ${mt('Coming Soon')}`}>
